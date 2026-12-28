@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Плейлист · abysm.fm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 8%,#242039,#09090b 60%);color:#fafafa;min-height:100svh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif}main{width:min(440px,92vw);padding:32px 22px;text-align:center}svg{color:#b59dff}h1{font-size:clamp(26px,6vw,38px);line-height:1.15;letter-spacing:-.04em;overflow-wrap:anywhere}p{color:#cac8d1}strong{display:block;margin:8px auto 32px}a{color:#c8baff;font-weight:600}#open,button{display:block;padding:14px;width:100%;border-radius:28px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}#open{background:#c5b1ff;color:#110c1d}button{background:#ffffff10;border:1px solid #ffffff26;color:white;margin:12px auto}small{display:block;color:#bbb9c6;margin:18px auto 32px}textarea{width:100%;background:#242328;color:white} [hidden]{display:none!important}a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:4px}
+</style>
+<main>
+<svg width="54" height="46" viewBox="0 0 54 46" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-width="4" d="M6 19v8m8-15v22m9-30v38m9-30v22m9-25v28m8-18v8"/></svg>
+<strong>abysm.fm</strong>
+<h1 dir="auto">Плейлист abysm.fm</h1>
+<p id="count">Откройте ссылку целиком, включая часть после #.</p>
+<section hidden>
+<a id="open">Открыть в abysm.fm</a>
+<button>Скопировать ссылку</button>
+<textarea readonly hidden aria-label="Ссылка на плейлист"></textarea>
+<small>Если плеер не открылся, вставьте ссылку в поиск abysm.fm и нажмите Enter. Нужна версия 0.6.14 или новее.</small>
+</section>
+<a href="https://github.com/zxcnexemiya/abysm-fm-releases/releases/latest/download/abysm-next.exe">Скачать для Windows</a>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function render(){
+ const key=location.hash.slice(1);
+ $('section').hidden=true;
+ $('h1').textContent='Плейлист abysm.fm';
+ $('#count').textContent='Откройте ссылку целиком, включая часть после #.';
+ if(!/^1\.[a-zA-Z0-9_-]{1,640}\.[a-zA-Z0-9_-]{7,13334}$/.test(key))return;
+ const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ try{
+  const [,title,ids]=key.split('.');
+  const n=decode(ids).length/5;
+  if(!Number.isInteger(n))return;
+  $('h1').textContent=new TextDecoder('utf-8',{fatal:true}).decode(decode(title));
+  $('#count').textContent='Треков в подборке — '+n;
+  $('#open').href='abysm://playlist/'+key;
+  $('section').hidden=false;
+  $('textarea').hidden=true;
+  $('button').textContent='Скопировать ссылку';
+ }catch{}
+}
+$('button').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('button').textContent='Ссылка скопирована'}catch{const t=$('textarea');t.hidden=false;t.value=location.href;t.select()}};
+addEventListener('hashchange',render);render();
+</script>
+</html>
